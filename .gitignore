@@ -1,0 +1,10 @@
+__pycache__      
+static/watershed_data.geojson            
+data/*    
+build/                     
+dist/     
+venv/             
+.venv312/
+.DS_Store
+app/test
+.firebase/
