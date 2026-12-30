@@ -42,26 +42,25 @@ def process_canada_watershed_data(gdf):
 
 """
 Returns the watershed data. Loads it from disk if both files are there, otherwise tries the prebuilt data on Git
-if download_from_git is True and falls back to downloading and processing from the source
+and falls back to downloading and processing from the source
 """
-def get_canada_watershed_data(download_from_git):
+def get_canada_watershed_data():
     if CANADA_WATERSHED_PROCESSED_DATA_PATH.exists() and CANADA_WATERSHED_PROCESSED_DATA_JSON_PATH.exists():
         log.info("Loading watershed data")
         return gpd.read_parquet(CANADA_WATERSHED_PROCESSED_DATA_PATH)
 
-    if download_from_git:
-        log.info("Attempting to download watershed data from Git")
-        gdf = None
-        try:
-            download_file(CANADA_WATERSHED_DATA_GIT_URL, CANADA_WATERSHED_PROCESSED_DATA_PATH)
-            gdf = gpd.read_parquet(CANADA_WATERSHED_PROCESSED_DATA_PATH)
-        except Exception as exc:                                                            # download failed, or the file is unreadable
-            log.warning("Could not get watershed data from Git (%s), falling back to the source", exc)
-            CANADA_WATERSHED_PROCESSED_DATA_PATH.unlink(missing_ok=True)
-        if gdf is not None:
-            save_watershed_geojson(gdf)
-            log.info("Watershed data downloaded from Git")
-            return gdf
+    log.info("Attempting to download watershed data from Git")
+    gdf = None
+    try:
+        download_file(CANADA_WATERSHED_DATA_GIT_URL, CANADA_WATERSHED_PROCESSED_DATA_PATH)
+        gdf = gpd.read_parquet(CANADA_WATERSHED_PROCESSED_DATA_PATH)
+    except Exception as exc:                                                            # download failed, or the file is unreadable
+        log.warning("Could not get watershed data from Git (%s), falling back to the source", exc)
+        CANADA_WATERSHED_PROCESSED_DATA_PATH.unlink(missing_ok=True)
+    if gdf is not None:
+        save_watershed_geojson(gdf)
+        log.info("Watershed data downloaded from Git")
+        return gdf
 
     log.info("Downloading the raw watershed data from the source")
     url = ("https://services.arcgis.com/As5CFN3ThbQpy8Ph/arcgis/rest/services/1Watersheds/FeatureServer/0/query"

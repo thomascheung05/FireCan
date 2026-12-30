@@ -1,6 +1,6 @@
 __pycache__      
 static/watershed_data.geojson            
-data/*    
+data/    
 build/                     
 dist/     
 venv/             

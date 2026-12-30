@@ -13,7 +13,7 @@ except ImportError:                                                             
 
 from data_utils import download_and_unzip, download_file, merge_fires
 from gis_utils import reduce_coord_precision, repojectdata
-from master_data import build_fire_files, fire_files_ready
+from data_utils import build_fire_files, fire_files_ready
 from paths import (
     CANADA_FIRE_LOCK_PATH,
     CANADA_FIRE_PROCESSED_DATA_PATH,
@@ -98,10 +98,10 @@ def process_qc_fire_data():
 
 """
 Makes sure both fire files are on disk. Rebuilds them from an existing full file (older layout or interrupted build),
-otherwise tries the prebuilt data on Git if download_from_git is True and falls back to downloading and processing from the source
+otherwise tries the prebuilt data on Git and falls back to downloading and processing from the source
 """
 _fire_data_lock = threading.Lock()
-def get_canada_fire_data(download_from_git):
+def get_canada_fire_data():
     with _fire_data_lock, open(CANADA_FIRE_LOCK_PATH, 'w') as lock_file:   # a second caller (thread or Gunicorn worker) waits here instead of starting a second download
         if fcntl:
             fcntl.flock(lock_file, fcntl.LOCK_EX)
@@ -110,35 +110,34 @@ def get_canada_fire_data(download_from_git):
 
         if CANADA_TOTALFIRE_DATA_PATH.exists():
             try:
-                log.info("Rebuilding the fire data files from the existing dataset (this may take up to 15 minutes)")
+                log.info("Rebuilding the fire data files from the existing dataset")
                 build_fire_files(gpd.read_parquet(CANADA_TOTALFIRE_DATA_PATH), CANADA_TOTALFIRE_DATA_PATH, CANADA_TOTALFIRE_DISPLAY_DATA_PATH)
                 return
             except Exception as exc:
                 log.warning("Could not rebuild from the existing dataset (%s), downloading again", exc)
                 CANADA_TOTALFIRE_DATA_PATH.unlink(missing_ok=True)
 
-        if download_from_git:
-            # Git has both files already built, so nothing needs to be sorted or simplified
-            log.info("Attempting to download fire data from Git")
-            full_ok = False
-            try:                                                                                # download_file raises if a download fails
-                download_file(CANADA_TOTALFIRE_DATA_GIT_URL, CANADA_TOTALFIRE_DATA_PATH)
-                full_ok = True
-                download_file(CANADA_TOTALFIRE_DISPLAY_GIT_URL, CANADA_TOTALFIRE_DISPLAY_DATA_PATH)
-                if fire_files_ready(CANADA_TOTALFIRE_DATA_PATH, CANADA_TOTALFIRE_DISPLAY_DATA_PATH):
-                    log.info("Fire data downloaded from Git")
-                    return
-            except requests.RequestException as exc:
-                log.warning("Download from Git failed: %s", exc)
-            CANADA_TOTALFIRE_DISPLAY_DATA_PATH.unlink(missing_ok=True)
-            if full_ok:
-                try:                                                                            # only the full file came through usable, build the display copy from it
-                    log.warning("Could not get both fire files from Git, building them from the downloaded dataset")
-                    build_fire_files(gpd.read_parquet(CANADA_TOTALFIRE_DATA_PATH), CANADA_TOTALFIRE_DATA_PATH, CANADA_TOTALFIRE_DISPLAY_DATA_PATH)
-                    return
-                except Exception:
-                    CANADA_TOTALFIRE_DATA_PATH.unlink(missing_ok=True)
-            log.warning("Could not get fire data from Git, falling back to the source")
+        # Git has both files already built, so nothing needs to be sorted or simplified
+        log.info("Attempting to download fire data from Git")
+        full_ok = False
+        try:                                                                                # download_file raises if a download fails
+            download_file(CANADA_TOTALFIRE_DATA_GIT_URL, CANADA_TOTALFIRE_DATA_PATH)
+            full_ok = True
+            download_file(CANADA_TOTALFIRE_DISPLAY_GIT_URL, CANADA_TOTALFIRE_DISPLAY_DATA_PATH)
+            if fire_files_ready(CANADA_TOTALFIRE_DATA_PATH, CANADA_TOTALFIRE_DISPLAY_DATA_PATH):
+                log.info("Fire data downloaded from Git")
+                return
+        except requests.RequestException as exc:
+            log.warning("Download from Git failed: %s", exc)
+        CANADA_TOTALFIRE_DISPLAY_DATA_PATH.unlink(missing_ok=True)
+        if full_ok:
+            try:                                                                            # only the full file came through usable, build the display copy from it
+                log.warning("Could not get both fire files from Git, building them from the downloaded dataset")
+                build_fire_files(gpd.read_parquet(CANADA_TOTALFIRE_DATA_PATH), CANADA_TOTALFIRE_DATA_PATH, CANADA_TOTALFIRE_DISPLAY_DATA_PATH)
+                return
+            except Exception:
+                CANADA_TOTALFIRE_DATA_PATH.unlink(missing_ok=True)
+        log.warning("Could not get fire data from Git, falling back to the source")
 
         if not CANADA_FIRE_PROCESSED_DATA_PATH.exists():
             log.info("The raw Canada data does not exist, downloading now")

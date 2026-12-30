@@ -121,12 +121,7 @@ MAX_SIZE_MB = 200 # Change this value as needed
 ```
 
 ### Download Data from git
-By default, the pre-processed data is downloaded from the FIRECAN github repository. If you want to download the unprocessed data, change `DOWNLOAD_FROM_GIT` to False.
-
-```python
-# firecan_main.py
-DOWNLOAD_FROM_GIT = False
-```
+The app always tries to download the pre-processed data from GitHub first. If that fails, it downloads the raw data from the original sources and processes it.
 
 
 

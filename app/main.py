@@ -1,6 +1,5 @@
 MAX_SIZE_MB = 200
 LOCAL_PORT = 5050
-DOWNLOAD_FROM_GIT = True  
 
 import json
 import logging
@@ -14,11 +13,10 @@ from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 from data_utils import download_csv, download_gpkg, download_json
 from filtering import apply_all_filters, filter_number
-from firedatasets import FIRE_DATASETS
 from gis_utils import POLYGON_MAX_BYTES, convert_m_4326deg, parse_polygon_geojson
-from master_data import with_full_geometry
+from data_utils import with_full_geometry
 from paths import FIRE_DISPLAY_TOLERANCE_M, work_dir
-from serve_data import get_fire_dataset, start_fire_data_loading
+from data_serve import FIRE_DATASETS, get_fire_dataset, start_fire_data_loading
 
 logging.basicConfig(
     level=logging.INFO,
@@ -131,6 +129,11 @@ def data_status():
 def serve_html():
     return app.send_static_file('firecan_web.html')
 
+
+@app.route('/serve_us_data', methods=['POST'])
+def serve_us_data():
+    start_fire_data_loading("us") 
+
 def open_browser():
     webbrowser.open_new(f"http://127.0.0.1:{LOCAL_PORT}")
 
@@ -139,7 +142,7 @@ if __name__ == '__main__':
     # Load in the default dataset (Canada data)
     for name, dataset in FIRE_DATASETS.items():
         if dataset.default:
-            start_fire_data_loading(name, DOWNLOAD_FROM_GIT)
+            start_fire_data_loading(name)
 
 
     threading.Timer(1, open_browser).start()  # small delay so server is up first

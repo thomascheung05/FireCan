@@ -20,15 +20,32 @@ QC_FIRE_BEFORE76_RAW_DATA_PATH = QC_FIRE_BEFORE76_RAW_DATA_FOLDER_PATH / 'FEUX_A
 QC_FIRE_AFTER76_RAW_DATA_PATH = QC_FIRE_AFTER76_RAW_DATA_FOLDER_PATH / 'FEUX_PROV.gpkg'
 CANADA_WATERSHED_PROCESSED_DATA_PATH = DATA_FOLDER_PATH / 'watershed_data.parquet'
 CANADA_WATERSHED_PROCESSED_DATA_JSON_PATH = work_dir/ 'static' / 'watershed_data.geojson'
+CANADA_TOTALFIRE_DISPLAY_DATA_PATH = DATA_FOLDER_PATH / 'canada_fire_display50m.parquet'
+CANADA_TOTALFIRE_DATA_PATH = DATA_FOLDER_PATH / 'canada_fire_data.parquet'
 
 """
 Canada Data URLS
 """
-CANADA_WATERSHED_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN/releases/download/DataV1/watershed_data.parquet'
-CANADA_TOTALFIRE_DATA_PATH = DATA_FOLDER_PATH / 'canada_fire_data.parquet'
-CANADA_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN/releases/download/DataV1/TotalFire_data.parquet'
-CANADA_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FIRECAN/releases/download/DataV1/TotalFire_display50m.parquet'
-CANADA_TOTALFIRE_DISPLAY_DATA_PATH = DATA_FOLDER_PATH / 'canada_fire_display50m.parquet'
+CANADA_WATERSHED_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/watershed_data.parquet'
+CANADA_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/TotalFire_data.parquet'
+CANADA_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/TotalFire_display50m.parquet'
+
+"""
+US local data folder paths
+"""
+US_FIRE_RAW_DATA_FOLDER_PATH = DATA_FOLDER_PATH / 'usfire'
+US_FIRE_RAW_DATA_PATH = US_FIRE_RAW_DATA_FOLDER_PATH / 'us_fire_perimeters.gpkg'
+US_FIRE_PROCESSED_DATA_PATH = DATA_FOLDER_PATH / "us_processed_fire_data.parquet"
+US_FIRE_LOCK_PATH = DATA_FOLDER_PATH / '.us_fire_data.lock'                                       # stops two processes downloading the US data at once
+US_TOTALFIRE_DATA_PATH = DATA_FOLDER_PATH / 'us_fire_data.parquet'
+US_TOTALFIRE_DISPLAY_DATA_PATH = DATA_FOLDER_PATH / 'us_fire_display50m.parquet'
+
+"""
+US Data URLS
+"""
+US_FIRE_DATA_URL = 'https://data-nifc.opendata.arcgis.com/api/download/v1/items/5e72b1699bf74eefb3f3aff6f4ba5511/geoPackage?layers=0'
+US_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/us_fire_data.parquet'
+US_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/us_fire_display50m.parquet'
 
 """
 Data loading settings

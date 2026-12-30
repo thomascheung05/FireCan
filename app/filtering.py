@@ -6,7 +6,7 @@ import numpy as np
 from shapely.geometry import Point
 
 from gis_utils import parse_polygon_geojson
-from master_data import read_fire_geometry
+from data_utils import read_fire_geometry
 from paths import BBOX_COLUMNS
 
 log = logging.getLogger(__name__)
