@@ -15,9 +15,10 @@ The backend is built with Python using Flask and GeoPandas for data processing, 
     *   Select fires contained within a specific Quebec watershed.
     *   Upload your own GeoJSON boundary to select fires that overlap or touch it.
 *   **Polygon Resolution Tuning**: Adjust the polygon tolerance to increase polygon resolution and gain more detail.
-*   **Data Export**: Download your filtered dataset in various formats, including GeoJSON, CSV, and GPKG.
+* **Polygon customization**: Change the fill and outline color of the fire, radius, custom, and watershed polgyons
+*   **Custom Polygon Filtering**: Upload a custom polygon to filter by.
 *   **Watershed Explorer**: An interactive map tool to find and select Quebec watersheds for filtering.
-*   **Custom Polygon Filtering**: Upload a custom polygon to filter by. 
+ *   **Data Export**: Download your filtered dataset in various formats, including GeoJSON, CSV, and GPKG.
 
 ### Examples
 
@@ -43,9 +44,10 @@ The backend is built with Python using Flask and GeoPandas for data processing, 
 
 FIRECAN utilizes publicly available data from the following sources:
 
+*   **Canada Watersheds**: [Esri Canada Education and Research](https://hub.arcgis.com/maps/12b6e33d5a754c92b97ae5d0fed6940a/about)
+*   **Canada Fires**: [Canadian Wildland Fire Information System (CWFIS)](https://cwfis.cfs.nrcan.gc.ca/datamart)
 *   **Quebec Fires**: [Données Québec - Feux de forêt](https://www.donneesquebec.ca/recherche/dataset/feux-de-foret)
-*   **Watersheds**: [Esri Canada Education and Research](https://hub.arcgis.com/maps/12b6e33d5a754c92b97ae5d0fed6940a/about)
-*   **All Other Provinces**: [Canadian Wildland Fire Information System (CWFIS)](https://cwfis.cfs.nrcan.gc.ca/datamart)
+*   **US Fires**: [NIFC - WFIGS Interagency Fire Perimeters](https://data-nifc.opendata.arcgis.com/datasets/nifc::wfigs-interagency-fire-perimeters/about)
 
 <br>
 <br>
