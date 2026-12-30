@@ -10,6 +10,7 @@ from paths import (
     CANADA_WATERSHED_DATA_GIT_URL,
     CANADA_WATERSHED_PROCESSED_DATA_JSON_PATH,
     CANADA_WATERSHED_PROCESSED_DATA_PATH,
+    CANADA_WATERSHED_DATA_SOURCE_URL
 )
 
 log = logging.getLogger(__name__)
@@ -63,8 +64,7 @@ def get_canada_watershed_data():
         return gdf
 
     log.info("Downloading the raw watershed data from the source")
-    url = ("https://services.arcgis.com/As5CFN3ThbQpy8Ph/arcgis/rest/services/1Watersheds/FeatureServer/0/query"
-           "?outFields=*&where=1%3D1&f=geojson&outSR=4326")
+    url = CANADA_WATERSHED_DATA_SOURCE_URL
     response = requests.get(url, timeout=120)
     response.raise_for_status()
     raw_data = gpd.read_file(io.BytesIO(response.content))

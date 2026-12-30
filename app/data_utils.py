@@ -26,8 +26,9 @@ def create_data_folder():
         DATA_FOLDER_PATH.mkdir(parents=True, exist_ok=True)
 
 """
- Download url to dest, creating the folder if needed
+ Download url to dest, creating the folder if needed. download_percent has the progress of every download that's running
 """
+download_percent = {}                               # dest path -> whole percent downloaded
 def download_file(url: str, dest: Path) -> Path:
     # replacing download_processed_data
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -37,11 +38,17 @@ def download_file(url: str, dest: Path) -> Path:
     try:
         with requests.get(url, timeout=60, stream=True) as response:
             response.raise_for_status()
+            total = int(response.headers.get('Content-Length', 0))      # some servers don't send the size, then there is no percent
+            done = 0
             with open(tmp_path, 'wb') as file:
                 for chunk in response.iter_content(chunk_size=1024 * 1024):
                     file.write(chunk)
+                    done += len(chunk)
+                    if total:
+                        download_percent[dest] = min(100, done * 100 // total)
         tmp_path.replace(dest)
     finally:
+        download_percent.pop(dest, None)
         tmp_path.unlink(missing_ok=True)
     log.info("Saved %s", dest)
     return dest

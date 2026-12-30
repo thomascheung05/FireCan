@@ -58,6 +58,9 @@ button:disabled, input:disabled { opacity: .55; cursor: wait; }
 .province-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .province-choice { display: flex; align-items: center; gap: 6px; padding: 7px 5px; color: #dcdcdc; background: #ffffff04; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; font-size: 11px; }
 .province-choice:has(input:checked) { background: #9e1b1b2e; border-color: #b71c1c; }
+.dataset-list { display: grid; gap: 6px; }
+.dataset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 9px; color: #dcdcdc; background: #ffffff04; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+.dataset-row button { padding: 6px 10px; font-size: 11px; }
 .check-row { display: flex; align-items: center; gap: 6px; padding: 7px 9px; color: #dcdcdc; background: #ffffff04; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
 .all-choice { grid-column: 1 / -1; padding-left: 9px; }
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -128,7 +131,7 @@ a { color: #ff6b6b; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { color: #ececec; background: #1e1e1e; }
 .leaflet-popup-content { line-height: 1.7; }
 .leaflet-popup-content h3 { margin: 0 0 6px; font-size: 13px; }
-/* The marker colours are set from the Near a location pickers (firecan_logic.js). */
+/* The marker colours are set from the Near a location pickers (js/area_styles.js). */
 .point-marker { background: var(--marker-fill, #c4e8d5); border: 2px solid var(--marker-outline, #132c24); border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--marker-fill, #c4e8d5) 25%, transparent); }
 @media (max-width: 600px) {
   .explorer { top: 12px; left: 12px; max-width: calc(100vw - 74px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }

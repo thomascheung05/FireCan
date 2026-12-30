@@ -27,6 +27,9 @@ from paths import (
     QC_FIRE_BEFORE76_RAW_DATA_FOLDER_PATH,
     QC_FIRE_BEFORE76_RAW_DATA_PATH,
     QC_FIRE_PROCESSED_DATA_PATH,
+    CANADA_FIRE_DATA_SOURCE_URL,     
+    QCB76_FIRE_DATA_SOURCE_URL,     
+    QCA76_FIRE_DATA_SOURCE_URL,
 )
 
 log = logging.getLogger(__name__)
@@ -141,7 +144,7 @@ def get_canada_fire_data():
 
         if not CANADA_FIRE_PROCESSED_DATA_PATH.exists():
             log.info("The raw Canada data does not exist, downloading now")
-            download_and_unzip('https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_poly/current_version/NFDB_poly.zip', CANADA_FIRE_RAW_DATA_FOLDER_PATH / 'NFDB_poly.zip')    
+            download_and_unzip(CANADA_FIRE_DATA_SOURCE_URL, CANADA_FIRE_RAW_DATA_FOLDER_PATH / 'NFDB_poly.zip')    
             log.info("Pre-processing the Canada data")
             gdf_can_fires = process_canada_fire_data()
             log.info("Canada pre-processing complete")
@@ -151,9 +154,9 @@ def get_canada_fire_data():
         if not QC_FIRE_PROCESSED_DATA_PATH.exists():
             log.info("The raw Quebec data does not exist, downloading now (this may take up to 20 minutes)")
             if not QC_FIRE_AFTER76_RAW_DATA_PATH.exists():
-                download_and_unzip('https://diffusion.mffp.gouv.qc.ca/Diffusion/DonneeGratuite/Foret/PERTURBATIONS_NATURELLES/Feux_foret/02-Donnees/PROV/FEUX_PROV_GPKG.zip', QC_FIRE_AFTER76_RAW_DATA_FOLDER_PATH / 'FEUX_PROV_GPKG.zip')
+                download_and_unzip(QCA76_FIRE_DATA_SOURCE_URL, QC_FIRE_AFTER76_RAW_DATA_FOLDER_PATH / 'FEUX_PROV_GPKG.zip')
             if not QC_FIRE_BEFORE76_RAW_DATA_PATH.exists():
-                download_and_unzip('https://diffusion.mffp.gouv.qc.ca/Diffusion/DonneeGratuite/Foret/PERTURBATIONS_NATURELLES/Feux_foret/02-Donnees/PROV/FEUX_ANCIENS_PROV_GPKG.zip', QC_FIRE_BEFORE76_RAW_DATA_FOLDER_PATH / 'FEUX_PROV_GPKG.zip')
+                download_and_unzip(QCB76_FIRE_DATA_SOURCE_URL, QC_FIRE_BEFORE76_RAW_DATA_FOLDER_PATH / 'FEUX_PROV_GPKG.zip')
             log.info("Pre-processing the QC data")
             gdf_qc_fires = process_qc_fire_data()
             log.info("QC pre-processing complete")

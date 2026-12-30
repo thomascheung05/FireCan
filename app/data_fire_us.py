@@ -66,6 +66,7 @@ def get_us_fire_data():
 
         # 1. Already built, nothing to do
         if fire_files_ready(US_TOTALFIRE_DATA_PATH, US_TOTALFIRE_DISPLAY_DATA_PATH):
+            log.info("US files already ready")
             return
 
         # 2. Try the prebuilt files on Git

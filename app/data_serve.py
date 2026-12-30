@@ -1,14 +1,14 @@
 import logging
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import geopandas as gpd
 
 from data_fire_canada import get_canada_fire_data
 from data_watershed_canada import get_canada_watershed_data
-from data_utils import fire_files_ready, load_fire_display
+from data_utils import download_percent, fire_files_ready, load_fire_display
 from paths import (
     CANADA_TOTALFIRE_DATA_PATH,
     CANADA_TOTALFIRE_DISPLAY_DATA_PATH,
@@ -25,19 +25,36 @@ full detail geometry is read from full_path for just the fires that need it
 """
 @dataclass
 class FireDataset:
+    label: str                                      # name shown in the sidebar
+    regions_label: str                              # title of its checkbox section in the sidebar
+    all_label: str                                  # text of the checkbox that selects every region
     full_path: Path                                 # full detail file, pass this as geometry_source when filtering
     display_path: Path                              # simplified file that gets loaded into memory
     get_data: Callable[[], object]                  # makes sure both files are on disk
     get_watersheds: Callable[[], gpd.GeoDataFrame] | None = None      # returns the watersheds
+    regions: list[str] = field(default_factory=list)                  # codes to show as checkboxes, they match the "province" column
     default: bool = False                           # True: load when the app starts, and use when a request doesn't name a dataset
     fires: gpd.GeoDataFrame | None = None           # filled in once the data is loaded
     watersheds: gpd.GeoDataFrame | None = None      # filled in once the data is loaded
-    state: str = "checking"                         # checking -> ready, or checking -> downloading -> ready / error
+    state: str = "not_loaded"                       # not_loaded -> checking -> ready, or checking -> downloading -> ready / error
+
+    """The file being downloaded (1 = full detail, 2 = simplified) and its percent, None when neither is downloading"""
+    @property
+    def download(self):
+        for number, path in enumerate((self.full_path, self.display_path), start=1):
+            percent = download_percent.get(path)
+            if percent is not None:
+                return dict(file=number, files=2, percent=percent)
+        return None
 
 
 # To add a dataset: write its get data function, add its paths to paths.py, then add it here
 FIRE_DATASETS = {
     "canada": FireDataset(
+        label="Canada",
+        regions_label="Canadian provinces or territories",
+        all_label="All provinces",
+        regions=["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU"],
         default=True,
         full_path=CANADA_TOTALFIRE_DATA_PATH,
         display_path=CANADA_TOTALFIRE_DISPLAY_DATA_PATH,
@@ -45,6 +62,14 @@ FIRE_DATASETS = {
         get_watersheds=get_canada_watershed_data,
     ),
     "us": FireDataset(
+        label="US",
+        regions_label="US states and territories",
+        all_label="All states",
+        regions=[
+            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA",
+            "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR",
+            "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "GU", "PR", "VI",
+        ],
         default=False,
         full_path=US_TOTALFIRE_DATA_PATH,
         display_path=US_TOTALFIRE_DISPLAY_DATA_PATH,
@@ -87,10 +112,29 @@ def prepare_fire_data(name):
 
 """
 Loads a dataset in the background so the page can open and show progress meanwhile
+Does nothing if the dataset is already loading or loaded, and tries again if it failed last time
 Call once per dataset in each serving process (threads don't survive a Gunicorn fork, so each worker starts its own)
 """
+_start_lock = threading.Lock()
 def start_fire_data_loading(name):
-    get_fire_dataset(name)                          # a wrong name fails here instead of inside the thread
+    dataset = get_fire_dataset(name)                # a wrong name fails here instead of inside the thread
+    with _start_lock:                               # two clicks at once must not start two loads
+        if dataset.state not in ("not_loaded", "error"):
+            return None
+        dataset.state = "checking"
     thread = threading.Thread(target=prepare_fire_data, args=(name,), daemon=True)
     thread.start()
     return thread
+
+
+"""
+Drops a loaded dataset from memory. Its files stay on disk, so loading it again is quick
+Does nothing if the dataset isn't loaded
+"""
+def unload_fire_data(name):
+    dataset = get_fire_dataset(name)
+    with _start_lock:
+        if dataset.state == "ready":
+            dataset.state = "not_loaded"
+            dataset.fires = None
+            dataset.watersheds = None

@@ -3,6 +3,24 @@ from pathlib import Path
 work_dir = Path(__file__).resolve().parent.parent
 
 """
+Git URLS
+Break to download form source
+"""
+CANADA_WATERSHED_DATA_GIT_URL = 'https://github.com/thomascheung05/FireCan/releases/download/Data/canada_watershed_data.parquet'
+CANADA_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FireCan/releases/download/Data/canada_fire_data.parquet'
+CANADA_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FireCan/releases/download/Data/canada_fire_display50m.parquet'
+
+US_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FireCan/releases/download/Data/us_fire_data.parquet'
+US_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FireCan/releases/download/Data/us_fire_display50m.parquet'
+
+# CANADA_WATERSHED_DATA_GIT_URL    = 'https://i/am/a/broken/link'
+# CANADA_TOTALFIRE_DATA_GIT_URL    = 'https://i/am/a/broken/link'
+# CANADA_TOTALFIRE_DISPLAY_GIT_URL = 'https://i/am/a/broken/link'
+# US_TOTALFIRE_DATA_GIT_URL        = 'https://i/am/a/broken/link'
+# US_TOTALFIRE_DISPLAY_GIT_URL     = 'https://i/am/a/broken/link'
+
+
+"""
 Local data folder paths
 """
 DATA_FOLDER_PATH = work_dir / 'data'
@@ -18,7 +36,7 @@ QC_FIRE_BEFORE76_RAW_DATA_FOLDER_PATH = DATA_FOLDER_PATH / 'qcfires_before76'
 QC_FIRE_AFTER76_RAW_DATA_FOLDER_PATH = DATA_FOLDER_PATH / 'qcfires_after76' 
 QC_FIRE_BEFORE76_RAW_DATA_PATH = QC_FIRE_BEFORE76_RAW_DATA_FOLDER_PATH / 'FEUX_ANCIENS_PROV.gpkg'
 QC_FIRE_AFTER76_RAW_DATA_PATH = QC_FIRE_AFTER76_RAW_DATA_FOLDER_PATH / 'FEUX_PROV.gpkg'
-CANADA_WATERSHED_PROCESSED_DATA_PATH = DATA_FOLDER_PATH / 'watershed_data.parquet'
+CANADA_WATERSHED_PROCESSED_DATA_PATH = DATA_FOLDER_PATH / 'canada_watershed_data.parquet'
 CANADA_WATERSHED_PROCESSED_DATA_JSON_PATH = work_dir/ 'static' / 'watershed_data.geojson'
 CANADA_TOTALFIRE_DISPLAY_DATA_PATH = DATA_FOLDER_PATH / 'canada_fire_display50m.parquet'
 CANADA_TOTALFIRE_DATA_PATH = DATA_FOLDER_PATH / 'canada_fire_data.parquet'
@@ -26,9 +44,10 @@ CANADA_TOTALFIRE_DATA_PATH = DATA_FOLDER_PATH / 'canada_fire_data.parquet'
 """
 Canada Data URLS
 """
-CANADA_WATERSHED_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/watershed_data.parquet'
-CANADA_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/TotalFire_data.parquet'
-CANADA_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/TotalFire_display50m.parquet'
+CANADA_WATERSHED_DATA_SOURCE_URL = "https://services.arcgis.com/As5CFN3ThbQpy8Ph/arcgis/rest/services/1Watersheds/FeatureServer/0/query""?outFields=*&where=1%3D1&f=geojson&outSR=4326"
+CANADA_FIRE_DATA_SOURCE_URL = 'https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_poly/current_version/NFDB_poly.zip'
+QCB76_FIRE_DATA_SOURCE_URL = 'https://diffusion.mffp.gouv.qc.ca/Diffusion/DonneeGratuite/Foret/PERTURBATIONS_NATURELLES/Feux_foret/02-Donnees/PROV/FEUX_ANCIENS_PROV_GPKG.zip'
+QCA76_FIRE_DATA_SOURCE_URL = 'https://diffusion.mffp.gouv.qc.ca/Diffusion/DonneeGratuite/Foret/PERTURBATIONS_NATURELLES/Feux_foret/02-Donnees/PROV/FEUX_PROV_GPKG.zip'
 
 """
 US local data folder paths
@@ -44,8 +63,6 @@ US_TOTALFIRE_DISPLAY_DATA_PATH = DATA_FOLDER_PATH / 'us_fire_display50m.parquet'
 US Data URLS
 """
 US_FIRE_DATA_URL = 'https://data-nifc.opendata.arcgis.com/api/download/v1/items/5e72b1699bf74eefb3f3aff6f4ba5511/geoPackage?layers=0'
-US_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/us_fire_data.parquet'
-US_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FIRECAN-beta/releases/download/DataV1/us_fire_display50m.parquet'
 
 """
 Data loading settings
