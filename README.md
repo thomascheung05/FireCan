@@ -101,22 +101,22 @@ source .venv/Scripts/activate
 
 python -m pip install requirements.txt 
 
-python app/firecan_main.py
+python app/main.py
 ```
 #### All Subsequent Runs After The First 
 ```bash
 source .venv/Scripts/activate 
 
-python app/firecan_main.py
+python app/main.py
 ```
 
 ## Configuration
 
 ### File Size Cap
-Large map results and geometry exports have a 200 MB response limit. To adjust this, you can change the `MAX_SIZE_MB` variable at the top of the `app/firecan_main.py` file.
+Large map results and geometry exports have a 200 MB response limit. To adjust this, you can change the `MAX_SIZE_MB` variable at the top of the `app/main.py` file.
 
 ```python
-# firecan_main.py
+# main.py
 MAX_SIZE_MB = 200 # Change this value as needed
 ```
 
@@ -137,9 +137,9 @@ The app always tries to download the pre-processed data from GitHub first. If th
 
 ## Deploying to Google Cloud (Cloud Run)
 
-FIRECAN ships with a `Dockerfile` that runs the app under Gunicorn on Cloud Run. The fire and watershed data (~1.7 GB) is downloaded while the image is built and baked into it, so new instances start serving in seconds instead of re-downloading the data.
+FIRECAN ships with a `Dockerfile` that runs the app under Gunicorn on Cloud Run. The fire and watershed data (~2 GB) is downloaded while the image is built and baked into it, so new instances start serving in seconds instead of re-downloading the data.
 
-Running locally is unchanged: `FIRECAN.sh` or `python app/firecan_main.py` still serve on http://127.0.0.1:5050.
+Running locally is unchanged: `FIRECAN.sh` or `python app/main.py` still serve on http://127.0.0.1:5050.
 
 ### One-time setup
 1. Install the [gcloud CLI](https://cloud.google.com/sdk/docs/install) and sign in: `gcloud auth login`
@@ -181,4 +181,4 @@ Then open http://localhost:8080.
 
 ### Cloud Run limits to know about
 * Cloud Run caps a single HTTP response at 32 MiB, so GeoJSON/GPKG exports larger than that, which work locally (up to `MAX_SIZE_MB`), are likely to fail on Cloud Run. Narrow the filter or use CSV for big selections.
-* With `--min-instances 0` the first request after idle waits for a cold start, about 6 seconds while the fire data loads into memory (the container loads it before accepting traffic, see `FIRECAN_LOAD_BEFORE_SERVING` in `gunicorn.conf.py`). Set `--min-instances 1` to avoid that, at the cost of paying for an always-on instance.
+* With `--min-instances 0` the first request after idle waits for a cold start, about 6 seconds while both datasets load into memory (the container loads it before accepting traffic, see `FIRECAN_LOAD_BEFORE_SERVING` in `gunicorn.conf.py`). Set `--min-instances 1` to avoid that, at the cost of paying for an always-on instance.

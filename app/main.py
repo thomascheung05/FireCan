@@ -3,6 +3,7 @@ LOCAL_PORT = 5050
 
 import json
 import logging
+import os
 import threading
 import webbrowser
 
@@ -26,6 +27,9 @@ logging.basicConfig(
 )
 
 log = logging.getLogger(__name__)
+
+# Set in the Docker image: every dataset is loaded at startup and shared by all visitors (see gunicorn.conf.py)
+SHARED_SERVER = os.environ.get('FIRECAN_LOAD_BEFORE_SERVING') == '1'
 
 
 app = Flask(__name__, static_folder=str(work_dir / 'static'))                                                     # This starts FLASK which allows me to talk back and forth with my web page and my java script
@@ -178,6 +182,8 @@ def load_dataset():
 @app.route('/unload_dataset', methods=['POST'])
 def unload_dataset():
     """Drop a dataset from memory, its files stay on disk."""
+    if SHARED_SERVER:                                       # other visitors are using it, the page still clears its own map
+        return change_dataset(lambda name: None)
     return change_dataset(unload_fire_data)
 
 
