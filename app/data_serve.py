@@ -52,7 +52,7 @@ class FireDataset:
 FIRE_DATASETS = {
     "canada": FireDataset(
         label="Canada",
-        regions_label="Canadian provinces or territories",
+        regions_label="Canadian provinces and territories",
         all_label="All provinces",
         regions=["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU"],
         default=True,
