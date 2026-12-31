@@ -55,6 +55,10 @@ button:disabled, input:disabled { opacity: .55; cursor: wait; }
 .icon-button { background: transparent; border-color: transparent; font-size: 23px; line-height: 1; padding: 4px 7px; }
 .text-button { padding: 3px 0; background: transparent; border: 0; color: #c0c0c0; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
 .text-button:hover { color: #fff; background: transparent; }
+.region-tabs { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.region-tab { flex: 1; padding: 8px 4px; color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+.region-tab[aria-pressed="true"] { color: #fff; font-weight: 600; border-bottom-color: #b71c1c; }
+.region-load { width: 100%; }
 .province-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .province-choice { display: flex; align-items: center; gap: 6px; padding: 7px 5px; color: #dcdcdc; background: #ffffff04; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; font-size: 11px; }
 .province-choice:has(input:checked) { background: #9e1b1b2e; border-color: #b71c1c; }

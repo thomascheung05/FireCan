@@ -8,35 +8,27 @@ function collectFilters() {
     watershed_name: 'watershedName', polygon_tol: 'polygonTol',
   };
   const filters = Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, $(id).value.trim()]));
-  // { canada: ['BC'], us: ['ALL'] }. A dataset with nothing ticked is left out of the search.
+  // { canada: ['BC'], us: ['CA', 'OR'] }. A dataset with nothing ticked is left out of the search.
   filters.regions = {};
-  for (const section of readySections()) {
-    const codes = regionInputs(section).filter(input => input.checked).map(input => input.value);
-    if (codes.length) filters.regions[section.dataset.name] = codes;
+  for (const panel of readyPanels()) {
+    const codes = regionInputs(panel).filter(input => input.checked).map(input => input.value);
+    if (codes.length) filters.regions[panel.dataset.name] = codes;
   }
   if (polygonDocument !== null) filters.polygon_geojson = polygonDocument;
   return filters;
 }
-// True when the user has narrowed the search for every dataset in it. "All provinces",
-// "All states" and the display tolerance don't count as filters.
-function hasActiveFilter(filters) {
-  const regionFilter = Object.values(filters.regions).every(codes => !codes.includes('ALL'));
-  const textFilter = ['min_year', 'max_year', 'min_size', 'max_size', 'distance_coords', 'distance_radius', 'watershed_name']
-    .some(key => filters[key] !== '');
-  return regionFilter || textFilter || 'polygon_geojson' in filters;
-}
+// Every search and export needs at least one region.
+const NO_REGION_MESSAGE = 'Please pick at least one province, state or country under Regions.';
+function hasRegion(filters) { return Object.keys(filters.regions).length > 0; }
 
 async function loadFilteredData(event) {
   if (event) event.preventDefault();
   if (busy) return;
   $('errorMessage').hidden = true;
   const filters = collectFilters();
-  if (!hasActiveFilter(filters)) {
-    const regions = Object.entries(filters.regions);
-    const whole = datasets.find(dataset => filters.regions[dataset.name]?.includes('ALL'));
-    showError(regions.some(([, codes]) => !codes.includes('ALL'))
-      ? `"${whole.all_label}" is still ticked for ${whole.label}. Untick it or add another filter.`
-      : 'Please select at least one filter.');
+  if (!hasRegion(filters)) {
+    $('regionSection').open = true;
+    showError(NO_REGION_MESSAGE);
     return;
   }
   setBusy(true);
@@ -83,6 +75,7 @@ $('filterForm').addEventListener('invalid', event => {
 $('clearFilters').addEventListener('click', () => {
   if (busy) return;
   $('filterForm').reset();
+  updateRegionTabs();
   removePolygon();
   $('downloadFormat').value = 'csv';
   $('errorMessage').hidden = true;

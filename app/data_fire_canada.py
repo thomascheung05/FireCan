@@ -46,9 +46,10 @@ def process_canada_fire_data():
     for shp in shapefiles:
         log.info("Reading %s", shp.name)
         part = gpd.read_file(shp)
-        part = part[['YEAR', 'SIZE_HA', 'SRC_AGENCY', 'MAP_SOURCE', 'geometry']]
         parts.append(repojectdata(part, 4326))
     gdf = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), geometry='geometry', crs=parts[0].crs)
+    for col in gdf.select_dtypes(include=['datetime', 'datetimetz']).columns:               # to_json (map and GeoJSON export) can't handle dates, so store them as text
+        gdf[col] = gdf[col].dt.strftime('%Y-%m-%d').astype(object).where(gdf[col].notna(), None)
 
     gdf = gdf.rename(columns={'YEAR': 'fire_year'})
     gdf = gdf.rename(columns={'SIZE_HA': 'fire_size'})

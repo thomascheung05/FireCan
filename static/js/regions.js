@@ -1,67 +1,83 @@
 "use strict";
-// Province/state checkboxes.
+// The Regions section: one tab per dataset, each showing that dataset's province/state/country checkboxes.
+// Every tab is always there. A dataset that isn't loaded shows a button to load it instead of its checkboxes.
+// Ticks are kept when switching tabs, and a search uses the ticked regions from every tab.
 
-// Province/state checkboxes: one section per dataset, in the server's order. The default dataset's
-// section shows while it loads and unlocks once it's ready, the others appear when they are ready.
-// Unloading a dataset removes its section.
-function regionSections() { return Array.from(document.querySelectorAll('.region-section')); }
-function readySections() {
-  return regionSections().filter(section => datasets.find(dataset => dataset.name === section.dataset.name)?.state === 'ready');
+let activeRegionTab = null;    // name of the dataset whose tab is open
+function regionPanels() { return Array.from(document.querySelectorAll('.region-panel')); }
+function readyPanels() {
+  return regionPanels().filter(panel => datasets.find(dataset => dataset.name === panel.dataset.name)?.state === 'ready');
 }
-function regionInputs(section) { return Array.from(section.querySelectorAll('input')); }
-function allInput(section) { return section.querySelector('input[value="ALL"]'); }
-function renderRegionSections() {
+function regionInputs(panel) { return Array.from(panel.querySelectorAll('input')); }
+
+// Move the map to a dataset's region, centred in the part of the map the sidebar doesn't cover.
+function showRegionOnMap(dataset) {
+  const [lat, lng, zoom] = dataset.map_view;
+  const covered = map.getSize().x > 700 ? $('filterPanel').getBoundingClientRect().right : 0;    // 0 when the sidebar is collapsed
+  const center = map.unproject(map.project([lat, lng], zoom).subtract([covered / 2, 0]), zoom);
+  map.flyTo(center, zoom, { duration: 1, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+}
+
+function addRegionTab(dataset) {
+  const tab = document.createElement('button');
+  tab.type = 'button';
+  tab.className = 'region-tab';
+  tab.dataset.name = dataset.name;
+  tab.addEventListener('click', () => {
+    activeRegionTab = dataset.name;
+    updateRegionTabs();
+    showRegionOnMap(dataset);
+  });
+  $('regionTabs').appendChild(tab);
+
+  const panel = document.createElement('div');
+  panel.className = 'region-panel';
+  panel.dataset.name = dataset.name;
+  const load = document.createElement('button');
+  load.type = 'button';
+  load.className = 'region-load';
+  load.addEventListener('click', () => changeDataset(dataset.name));
+  const grid = document.createElement('div');
+  grid.className = 'province-grid';
+  for (const code of dataset.regions) {
+    const label = document.createElement('label');
+    label.className = 'province-choice';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = code;
+    const text = document.createElement('span');
+    text.textContent = code;
+    label.append(input, text);
+    grid.appendChild(label);
+  }
+  panel.append(load, grid);
+  panel.addEventListener('change', updateRegionTabs);
+  $('regionPanels').appendChild(panel);
+}
+
+const REGION_LOAD_TEXT = { not_loaded: 'Load', checking: 'Loading', downloading: 'Downloading', error: 'Try again:' };
+function renderRegions() {
   for (const dataset of datasets) {
+    if (!regionPanels().some(panel => panel.dataset.name === dataset.name)) addRegionTab(dataset);
+    const panel = regionPanels().find(item => item.dataset.name === dataset.name);
     const ready = dataset.state === 'ready';
-    let section = document.querySelector(`.region-section[data-name="${dataset.name}"]`);
-    if (!section) {
-      if (!ready && (!dataset.default || dataset.state === 'not_loaded')) continue;
-      section = document.createElement('details');
-      section.className = 'filter-group region-section';
-      section.dataset.name = dataset.name;
-      section.open = true;
-      const summary = document.createElement('summary');
-      summary.textContent = dataset.regions_label;
-      const grid = document.createElement('div');
-      grid.className = 'province-grid';
-      for (const code of ['ALL', ...dataset.regions]) {
-        const label = document.createElement('label');
-        label.className = code === 'ALL' ? 'province-choice all-choice' : 'province-choice';
-        const input = document.createElement('input');
-        input.type = 'checkbox';
-        input.value = code;
-        input.defaultChecked = code === 'ALL';    // what the Reset button goes back to
-        const text = document.createElement('span');
-        text.textContent = code === 'ALL' ? dataset.all_label : code;
-        label.append(input, text);
-        grid.appendChild(label);
-      }
-      section.append(summary, grid);
-      section.addEventListener('change', event => updateRegionChoices(section, event.target));
-      const order = name => datasets.findIndex(item => item.name === name);
-      const next = regionSections().find(other => order(other.dataset.name) > order(dataset.name));
-      $('yearSection').before(section);
-      if (next) next.before(section);
-    }
-    if (dataset.state === 'not_loaded') section.remove();
-    for (const input of regionInputs(section)) input.disabled = !ready;
+    const load = panel.querySelector('.region-load');
+    load.hidden = ready;
+    load.disabled = ['checking', 'downloading'].includes(dataset.state);
+    if (!ready) load.textContent = `${REGION_LOAD_TEXT[dataset.state]} ${dataset.label} dataset${load.disabled ? '…' : ''}`;
+    panel.querySelector('.province-grid').hidden = !ready;
+    if (!ready) for (const input of regionInputs(panel)) input.checked = false;
   }
-  restoreAllRegions();
+  activeRegionTab ??= (datasets.find(dataset => dataset.default) ?? datasets[0])?.name ?? null;
+  updateRegionTabs();
 }
-// Nothing ticked anywhere means no region filter, so go back to everything.
-function restoreAllRegions() {
-  const sections = readySections();
-  if (!sections.some(section => regionInputs(section).some(input => input.checked))) sections.forEach(section => { allInput(section).checked = true; });
-}
-function updateRegionChoices(section, changed) {
-  const all = allInput(section);
-  const others = readySections().filter(other => other !== section);
-  if (changed === all) {
-    if (all.checked) for (const input of regionInputs(section)) input.checked = input === all;
-  } else if (changed.checked) {
-    // The first specific region picked narrows the whole search to it, so "all" is cleared for the other datasets too.
-    if (all.checked && others.every(other => allInput(other).checked)) others.forEach(other => { allInput(other).checked = false; });
-    all.checked = false;
+// Show the open tab's checkboxes, and how many regions are ticked in each tab.
+function updateRegionTabs() {
+  for (const panel of regionPanels()) panel.hidden = panel.dataset.name !== activeRegionTab;
+  for (const tab of document.querySelectorAll('.region-tab')) {
+    const { name } = tab.dataset;
+    const count = regionInputs(regionPanels().find(panel => panel.dataset.name === name)).filter(input => input.checked).length;
+    tab.textContent = datasets.find(dataset => dataset.name === name).label + (count ? ` (${count})` : '');
+    tab.setAttribute('aria-pressed', String(name === activeRegionTab));
   }
-  restoreAllRegions();
 }

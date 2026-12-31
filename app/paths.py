@@ -13,12 +13,16 @@ CANADA_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FireCan/re
 US_TOTALFIRE_DATA_GIT_URL = 'https://github.com/thomascheung05/FireCan/releases/download/Data/us_fire_data.parquet'
 US_TOTALFIRE_DISPLAY_GIT_URL = 'https://github.com/thomascheung05/FireCan/releases/download/Data/us_fire_display50m.parquet'
 
+EU_TOTALFIRE_DATA_GIT_URL = "https://github.com/thomascheung05/FireCan/releases/download/Data/eu_fire_data.parquet"
+EU_TOTALFIRE_DISPLAY_GIT_URL = "https://github.com/thomascheung05/FireCan/releases/download/Data/eu_fire_display50m.parquet"
+
 # CANADA_WATERSHED_DATA_GIT_URL    = 'https://i/am/a/broken/link'
 # CANADA_TOTALFIRE_DATA_GIT_URL    = 'https://i/am/a/broken/link'
 # CANADA_TOTALFIRE_DISPLAY_GIT_URL = 'https://i/am/a/broken/link'
 # US_TOTALFIRE_DATA_GIT_URL        = 'https://i/am/a/broken/link'
 # US_TOTALFIRE_DISPLAY_GIT_URL     = 'https://i/am/a/broken/link'
-
+# EU_TOTALFIRE_DATA_GIT_URL        = 'https://i/am/a/broken/link'
+# EU_TOTALFIRE_DISPLAY_GIT_URL     = 'https://i/am/a/broken/link'
 
 """
 Local data folder paths
@@ -63,6 +67,29 @@ US_TOTALFIRE_DISPLAY_DATA_PATH = DATA_FOLDER_PATH / 'us_fire_display50m.parquet'
 US Data URLS
 """
 US_FIRE_DATA_URL = 'https://data-nifc.opendata.arcgis.com/api/download/v1/items/5e72b1699bf74eefb3f3aff6f4ba5511/geoPackage?layers=0'
+
+
+"""
+EU local data folder paths
+"""
+EU_FIRE_RAW_DATA_FOLDER_PATH = DATA_FOLDER_PATH / 'eufire'
+EU_FIRE_RAW_DATA_PATH = EU_FIRE_RAW_DATA_FOLDER_PATH / 'effis_layer' / 'modis.ba.poly.shp'
+EU_FIRE_PROCESSED_DATA_PATH = DATA_FOLDER_PATH / "eu_processed_fire_data.parquet"
+EU_FIRE_LOCK_PATH = DATA_FOLDER_PATH / '.eu_fire_data.lock'                                       # stops two processes downloading the US data at once
+EU_TOTALFIRE_DATA_PATH = DATA_FOLDER_PATH / 'eu_fire_data.parquet'
+EU_TOTALFIRE_DISPLAY_DATA_PATH = DATA_FOLDER_PATH / 'eu_fire_display50m.parquet'
+
+
+
+"""
+EU local data folder paths
+"""
+EU_FIRE_RAW_DATA_FOLDER_PATH = DATA_FOLDER_PATH / 'eufire'
+
+"""
+EU Data URLS
+"""
+EU_FIRE_DATA_SOURCE_URL = 'https://forest-fire.emergency.copernicus.eu/downloads/data.request.form/effis_layer.zip'
 
 """
 Data loading settings

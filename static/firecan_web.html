@@ -43,8 +43,13 @@
         <div class="filter-fields">
           <details class="filter-group"><summary>Datasets</summary><div id="datasetList" class="dataset-list"></div></details>
           <details class="filter-group display-options"><summary>Display Detail</summary><label for="fireOpacity">Fire Opacity <span class="unit" id="fireOpacityValue">100%</span><input id="fireOpacity" type="range" min="0" max="100" step="1" value="100"></label><div class="field-pair"><label for="fireFillColor">Fire Fill<input id="fireFillColor" type="color" value="#7a1410"></label><label for="fireOutlineColor">Fire Outline<input id="fireOutlineColor" type="color" value="#ffa552"></label></div><label class="check-row" for="scalePolygons"><input id="scalePolygons" type="checkbox" checked><span>Scale Polygons with Zoom</span></label><label for="polygonTol">Polygon Tolerance <span class="unit">(m)</span> <span class="label-note">(lower values show more detail)</span><input id="polygonTol" type="number" min="0" step="any" value="50"></label></details>
-          <!-- Each loaded dataset's province/state checkboxes are added here (js/regions.js). -->
-          <details id="yearSection" class="filter-group" open>
+          <!-- One tab per dataset, filled in by js/regions.js. -->
+          <details id="regionSection" class="filter-group" open>
+            <summary>Regions</summary>
+            <div id="regionTabs" class="region-tabs" role="group" aria-label="Region tabs"></div>
+            <div id="regionPanels"></div>
+          </details>
+          <details class="filter-group" open>
             <summary>Year</summary>
             <div class="field-pair"><label for="minYear">From<input id="minYear" type="number" min="0" step="1" placeholder="1880"></label><label for="maxYear">To<input id="maxYear" type="number" min="0" step="1" placeholder="2026"></label></div>
           </details>
@@ -88,11 +93,15 @@
   </div>
   <dialog id="aboutDialog" aria-labelledby="aboutTitle">
     <div class="dialog-heading"><h2 id="aboutTitle">Credits</h2><button type="button" class="icon-button" data-close aria-label="Close Credits">×</button></div>
-    <h3>For Inquiries and Feedback: Thomascheung48@gmail.com</h3>
+    <h3>For Inquiries and Feedback: thomas.cheung@concordia.ca</h3>
     <ul class="source-list">
       <li>Quebec Fires: <a href="https://www.donneesquebec.ca/recherche/dataset/feux-de-foret" target="_blank" rel="noopener noreferrer">Données Québec</a></li>
-      <li>Canada Fires: <a href="https://cwfis.cfs.nrcan.gc.ca/en/catalogue" target="_blank" rel="noopener noreferrer">CWFIS</a></li>
+      <li>Canada Fires: <a href="https://cwfis.cfs.nrcan.gc.ca/en/catalogue" target="_blank" rel="noopener noreferrer">CWFIS - Canadian Wildland Fire Information System</a></li>
       <li>Canadian Watersheds: <a href="https://hub.arcgis.com/maps/12b6e33d5a754c92b97ae5d0fed6940a/about" target="_blank" rel="noopener noreferrer">Esri Canada</a></li>
+      <li>US Fire: <a href="https://data-nifc.opendata.arcgis.com/datasets/nifc::wfigs-interagency-fire-perimeters/about" target="_blank" rel="noopener noreferrer">NIFC - WFIGS Interagency Fire Perimeters</a></li>  
+      <li>EU Fire: <a href="https://forest-fire.emergency.copernicus.eu/" target="_blank" rel="noopener noreferrer">EFFIS - European Forest Fire Information System</a></li>  
+      
+      
       <li>Fire Icon: <a href="https://www.flaticon.com/free-icons/fire" target="_blank" rel="noopener noreferrer" title="fire icons">Vichanon Chaimsuk - Flaticon</a></li>
     </ul>    
   </dialog>

@@ -65,7 +65,7 @@ def get_region_selections(params):
     if isinstance(regions, str):                            # GET requests send it as text
         regions = json.loads(regions)
     if not isinstance(regions, dict) or not regions:
-        raise ValueError("Select at least one province or state.")
+        raise ValueError("Select at least one province, state or country.")
     return regions
 
 
@@ -168,7 +168,7 @@ def data_status():
     """List every dataset with its state and region checkboxes, for the sidebar."""
     return jsonify(datasets=[
         dict(name=name, label=d.label, state=d.state, download=d.download, default=d.default,
-             regions_label=d.regions_label, all_label=d.all_label, regions=d.regions)
+             regions=d.regions, map_view=d.map_view)
         for name, d in FIRE_DATASETS.items()
     ])
 

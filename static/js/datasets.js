@@ -30,6 +30,7 @@ async function changeDataset(name) {
   const unload = dataset.state === 'ready';
   if (!unload) dataset.state = 'checking';
   renderDatasetList();
+  renderRegions();
   try {
     await postJSON(unload ? '/unload_dataset' : '/load_dataset', { dataset: name });
     if (unload) removeDatasetFires(name);
@@ -66,7 +67,7 @@ async function watchFireData() {
   datasets = latest;
   fireDataReady = datasets.some(dataset => dataset.state === 'ready');
   renderDatasetList();
-  renderRegionSections();
+  renderRegions();
   setBusy(busy, $('loadingText').textContent);
 
   const changed = datasets.filter(dataset => dataset.state !== before[dataset.name]);

@@ -8,7 +8,7 @@ The backend is built with Python using Flask and GeoPandas for data processing, 
 
 *   **Interactive Map**: A full-window map with a collapsible floating filter panel and multiple base layers (e.g., Esri Imagery, OpenStreetMap).
 *   **Comprehensive Filtering**:
-    *   Filter fires by province or select all.
+    *   Filter fires by province, state or country.
     *   Specify a date range (minimum/maximum year).
     *   Filter by fire size in hectares (min/max).
     *   Isolate fires within a specific radius of a coordinate point.
@@ -48,6 +48,7 @@ FIRECAN utilizes publicly available data from the following sources:
 *   **Canada Fires**: [Canadian Wildland Fire Information System (CWFIS)](https://cwfis.cfs.nrcan.gc.ca/datamart)
 *   **Quebec Fires**: [Données Québec - Feux de forêt](https://www.donneesquebec.ca/recherche/dataset/feux-de-foret)
 *   **US Fires**: [NIFC - WFIGS Interagency Fire Perimeters](https://data-nifc.opendata.arcgis.com/datasets/nifc::wfigs-interagency-fire-perimeters/about)
+*   **EU Fires**: [EFFIS - European Forest Fire Information System](https://forest-fire.emergency.copernicus.eu/) (© European Union)
 
 <br>
 <br>

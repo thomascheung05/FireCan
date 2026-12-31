@@ -64,8 +64,6 @@ def download_and_unzip(url: str, dest: Path) -> Path:
     log.info("Unzipped %s", zip_path.name)
     return zip_path.parent
 
-
-
 def download_json(filtered_data, MAX_SIZE_MB):    
     # This function is to dowload the filtered data as a geojson 
     geojson_data = json.loads(filtered_data.to_json())     
@@ -90,10 +88,6 @@ def download_json(filtered_data, MAX_SIZE_MB):
         download_name='firecan_filtered_data.geojson'                   
 
     )
-
-
-
-
 
 def download_csv(filtered_data):             
     csv_buffer = io.BytesIO()

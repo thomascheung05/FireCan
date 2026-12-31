@@ -12,11 +12,17 @@ $('downloadButton').addEventListener('click', async () => {
   if (busy || !$('filterForm').reportValidity()) return;
   $('downloadError').hidden = true;
   $('errorMessage').hidden = true;
+  const filters = collectFilters();
+  if (!hasRegion(filters)) {
+    $('downloadStatus').textContent = '';
+    showError(NO_REGION_MESSAGE, 'downloadError');
+    return;
+  }
   $('downloadStatus').textContent = 'Preparing your download…';
   setBusy(true, 'Preparing download…');
   try {
     const format = $('downloadFormat').value;
-    const response = await postJSON('/filter_display_fires', { ...collectFilters(), download: 1, downloadFormat: format });
+    const response = await postJSON('/filter_display_fires', { ...filters, download: 1, downloadFormat: format });
     const blob = await response.blob();
     const disposition = response.headers.get('Content-Disposition') || '';
     const match = disposition.match(/filename="?([^";]+)"?/i);

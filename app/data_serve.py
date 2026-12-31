@@ -14,8 +14,11 @@ from paths import (
     CANADA_TOTALFIRE_DISPLAY_DATA_PATH,
     US_TOTALFIRE_DATA_PATH,
     US_TOTALFIRE_DISPLAY_DATA_PATH,
+    EU_TOTALFIRE_DATA_PATH,
+    EU_TOTALFIRE_DISPLAY_DATA_PATH,
 )
 from data_fire_us import get_us_fire_data
+from data_fire_eu import get_eu_fire_data
 
 log = logging.getLogger(__name__)
 
@@ -26,10 +29,9 @@ full detail geometry is read from full_path for just the fires that need it
 @dataclass
 class FireDataset:
     label: str                                      # name shown in the sidebar
-    regions_label: str                              # title of its checkbox section in the sidebar
-    all_label: str                                  # text of the checkbox that selects every region
     full_path: Path                                 # full detail file, pass this as geometry_source when filtering
     display_path: Path                              # simplified file that gets loaded into memory
+    map_view: tuple[float, float, float]            # latitude, longitude, zoom the map moves to when its region tab is clicked
     get_data: Callable[[], object]                  # makes sure both files are on disk
     get_watersheds: Callable[[], gpd.GeoDataFrame] | None = None      # returns the watersheds
     regions: list[str] = field(default_factory=list)                  # codes to show as checkboxes, they match the "province" column
@@ -52,19 +54,16 @@ class FireDataset:
 FIRE_DATASETS = {
     "canada": FireDataset(
         label="Canada",
-        regions_label="Canadian provinces and territories",
-        all_label="All provinces",
-        regions=["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU"],
+        regions=["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU", "PC"],      # PC = Parks Canada, fires in national parks
         default=True,
         full_path=CANADA_TOTALFIRE_DATA_PATH,
         display_path=CANADA_TOTALFIRE_DISPLAY_DATA_PATH,
+        map_view=(61, -96, 3.5),
         get_data=get_canada_fire_data,
         get_watersheds=get_canada_watershed_data,
     ),
     "us": FireDataset(
         label="US",
-        regions_label="US states and territories",
-        all_label="All states",
         regions=[
             "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA",
             "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR",
@@ -73,7 +72,21 @@ FIRE_DATASETS = {
         default=False,
         full_path=US_TOTALFIRE_DATA_PATH,
         display_path=US_TOTALFIRE_DISPLAY_DATA_PATH,
+        map_view=(39, -96, 4.25),
         get_data=get_us_fire_data,
+    ),
+    "eu": FireDataset(
+        label="EU",
+        regions=[                                   # EFFIS country codes, it also covers countries around the EU (EL = Greece, UK = United Kingdom, KS = Kosovo)
+            "AL", "AT", "BA", "BE", "BG", "CH", "CY", "CZ", "DE", "DK", "DZ", "EE", "EG", "EL", "ES", "FI", "FR",
+            "GE", "HR", "HU", "IE", "IL", "IT", "JO", "KS", "LB", "LT", "LV", "LY", "MA", "MD", "ME", "MK", "MT",
+            "NL", "NO", "PL", "PS", "PT", "RO", "RS", "RU", "SE", "SI", "SK", "SY", "TN", "TR", "UA", "UK",
+        ],
+        default=False,
+        full_path=EU_TOTALFIRE_DATA_PATH,
+        display_path=EU_TOTALFIRE_DISPLAY_DATA_PATH,
+        map_view=(49, 14, 4),
+        get_data=get_eu_fire_data,
     ),
 }
 
